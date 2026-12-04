@@ -1,5 +1,6 @@
 import re
 import uuid
+import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -80,6 +81,14 @@ def index(chunks: list[Chunk]) -> None:
     )
     print("Stored:", client.count(settings.collection).count)
 
+CHUNKS_PATH = Path("data/chunks.jsonl")
+
+
+def save_chunks(chunks: list[Chunk], path: Path = CHUNKS_PATH) -> None:
+    with path.open("w", encoding="utf-8") as f:
+        for c in chunks:
+            f.write(json.dumps({**asdict(c), "id": c.id}) + "\n")
+    print("Saved:", path)
 
 if __name__ == "__main__":
     chunks = build_chunks(Path("data/raw"))
@@ -87,3 +96,4 @@ if __name__ == "__main__":
         raise SystemExit("No chunks found: check data/raw")
     print("Chunks:", len(chunks))
     index(chunks)
+    save_chunks(chunks)

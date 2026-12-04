@@ -1,6 +1,10 @@
+import json
+import re
 from functools import lru_cache
+from pathlib import Path
 
 from qdrant_client import QdrantClient
+from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 
 from autospec.config import settings
@@ -32,3 +36,43 @@ def dense_search(query: str, k: int = 5) -> list[dict]:
         with_payload=True,
     ).points
     return [{**h.payload, "id": str(h.id), "score": h.score} for h in hits]
+
+TOKEN = re.compile(r"[A-Za-z0-9_]+")  # keeps SWS_NvM_00279 as one word
+
+
+def tokenize(text: str) -> list[str]:
+    return [t.lower() for t in TOKEN.findall(text)]
+
+
+@lru_cache
+def bm25_index() -> tuple[BM25Okapi, list[dict]]:
+    lines = Path("data/chunks.jsonl").read_text(encoding="utf-8").splitlines()
+    docs = [json.loads(line) for line in lines if line.strip()]
+    return BM25Okapi([tokenize(d["text"]) for d in docs]), docs
+
+
+def bm25_search(query: str, k: int = 5) -> list[dict]:
+    bm25, docs = bm25_index()
+    scores = bm25.get_scores(tokenize(query))
+    ranked = sorted(range(len(docs)), key=lambda i: scores[i], reverse=True)[:k]
+    return [{**docs[i], "score": float(scores[i])} for i in ranked]
+
+
+def rrf(*result_lists: list[dict], k: int = 60) -> list[dict]:
+    fused, items = {}, {}
+    for results in result_lists:
+        for rank, hit in enumerate(results, start=1):
+            fused[hit["id"]] = fused.get(hit["id"], 0.0) + 1 / (k + rank)
+            items[hit["id"]] = hit
+    order = sorted(fused, key=fused.get, reverse=True)
+    return [items[i] | {"rrf": fused[i]} for i in order]
+
+
+def search(query: str, k: int = 5, mode: str = "hybrid") -> list[dict]:
+    if mode == "dense":
+        return dense_search(query, k=k)
+    if mode == "bm25":
+        return bm25_search(query, k=k)
+    if mode == "hybrid":
+        return rrf(dense_search(query, k=20), bm25_search(query, k=20))[:k]
+    raise ValueError(f"unknown mode: {mode}")
