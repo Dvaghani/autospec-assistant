@@ -5,7 +5,7 @@ from pathlib import Path
 
 from qdrant_client import QdrantClient
 from rank_bm25 import BM25Okapi
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer, CrossEncoder
 
 from autospec.config import settings
 
@@ -67,12 +67,24 @@ def rrf(*result_lists: list[dict], k: int = 60) -> list[dict]:
     order = sorted(fused, key=fused.get, reverse=True)
     return [items[i] | {"rrf": fused[i]} for i in order]
 
+@lru_cache
+def reranker() -> CrossEncoder:
+    return CrossEncoder(settings.rerank_model, device="cpu", max_length=512)
+
+
+def rerank(query: str, hits: list[dict], top_n: int = 5) -> list[dict]:
+    scores = reranker().predict([(query, h["text"]) for h in hits])
+    ranked = sorted(zip(hits, scores), key=lambda pair: pair[1], reverse=True)
+    return [h | {"rerank": float(s)} for h, s in ranked[:top_n]]
 
 def search(query: str, k: int = 5, mode: str = "hybrid") -> list[dict]:
     if mode == "dense":
         return dense_search(query, k=k)
     if mode == "bm25":
         return bm25_search(query, k=k)
-    if mode == "hybrid":
-        return rrf(dense_search(query, k=20), bm25_search(query, k=20))[:k]
+    if mode in ("hybrid", "hybrid_rerank"):
+        fused = rrf(dense_search(query, k=20), bm25_search(query, k=20))
+        if mode == "hybrid":
+            return fused[:k]
+        return rerank(query, fused[:20], top_n=k)
     raise ValueError(f"unknown mode: {mode}")
