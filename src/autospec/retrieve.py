@@ -8,6 +8,7 @@ from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer, CrossEncoder
 
 from autospec.config import settings
+from autospec.decompose import decompose
 
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
@@ -77,6 +78,17 @@ def rerank(query: str, hits: list[dict], top_n: int = 5) -> list[dict]:
     ranked = sorted(zip(hits, scores), key=lambda pair: pair[1], reverse=True)
     return [h | {"rerank": float(s)} for h, s in ranked[:top_n]]
 
+def round_robin(lists: list[list[dict]], k: int) -> list[dict]:
+    seen, merged = set(), []
+    for rank in range(max((len(lst) for lst in lists), default=0)):
+        for lst in lists:
+            if rank < len(lst) and lst[rank]["id"] not in seen:
+                seen.add(lst[rank]["id"])
+                merged.append(lst[rank])
+                if len(merged) == k:
+                    return merged
+    return merged
+
 def search(query: str, k: int = 5, mode: str = "hybrid") -> list[dict]:
     if mode == "dense":
         return dense_search(query, k=k)
@@ -87,4 +99,10 @@ def search(query: str, k: int = 5, mode: str = "hybrid") -> list[dict]:
         if mode == "hybrid":
             return fused[:k]
         return rerank(query, fused[:20], top_n=k)
+    if mode == "decomp_rerank":
+        parts = decompose(query)
+        if len(parts) == 1:  # one topic: keep the user's own wording
+            return search(query, k=k, mode="hybrid_rerank")
+        lists = [search(q, k=k, mode="hybrid_rerank") for q in (query, *parts)]
+        return round_robin(lists, k)
     raise ValueError(f"unknown mode: {mode}")

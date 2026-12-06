@@ -50,5 +50,6 @@ multi = [i for i, q in enumerate(ANSWERABLE) if len(q["refs"]) > 1]
 if multi:
     print()
     for mode in modes:
-        found = sum(all_refs_found(hits[mode][i], ANSWERABLE[i]) for i in multi)
-        print(f"{mode:13}  all refs in top 5 (multihop): {found}/{len(multi)}")
+        found = [all_refs_found(hits[mode][i], ANSWERABLE[i]) for i in multi]
+        missed = [ANSWERABLE[i]["id"] for i, ok in zip(multi, found) if not ok]
+        print(f"{mode:13}  all refs in top 5 (multihop): {sum(found)}/{len(multi)}   missed: {missed}")

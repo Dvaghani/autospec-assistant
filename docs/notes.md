@@ -29,3 +29,9 @@
 - q31, q35: correct but unfaithful = attribution errors. Claims are true but the cited
   pages don't contain them (NvM_GetErrorStatus is on Dem p27, cited p231; write-once rule
   is NvM p47, cited p68/p72). The faithfulness judge caught both correctly.
+- Answer evals, dev: hybrid_rerank 24/25 vs decomp_rerank 24/25 correct (after label fix),
+  faithful 24/25 vs 25/25. Retrieval gain (all-refs 3/5 -> 5/5) did not raise correctness:
+  q33 got all evidence but the 7B model answered only the first part.
+- Label fix: q31 expected answer was wrong (written from the p27 definitions table);
+  SWS_Dem_00164 (p231) says NvM_WriteBlock + NvM_ReadBlock. Fixed with this evidence;
+  dev question, test split untouched.

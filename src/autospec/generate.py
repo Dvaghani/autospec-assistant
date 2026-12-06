@@ -54,3 +54,13 @@ def generate(question: str, chunks: list[dict]) -> dict:
 
     valid = sorted({n for n in data["sources"] if 1 <= n <= len(chunks)})
     return {"covered": True, "answer": data["answer"].strip(), "sources": valid}
+
+def ask_json(system: str, user: str, schema: dict, max_tokens: int = 800) -> dict:
+    resp = client.chat.completions.create(
+        model=settings.llm_model,
+        temperature=0,
+        max_tokens=max_tokens,
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
+        response_format={"type": "json_schema", "json_schema": {"name": "out", "schema": schema}},
+    )
+    return json.loads(resp.choices[0].message.content or "")

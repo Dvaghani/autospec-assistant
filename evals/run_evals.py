@@ -90,7 +90,7 @@ def share(values: list) -> str:
 
 
 if __name__ == "__main__":
-    mode = sys.argv[1] if len(sys.argv) > 1 else "hybrid_rerank"
+    mode = sys.argv[1] if len(sys.argv) > 1 else "decomp_rerank"
     rows = []
     for q in GOLDEN:
         start = time.time()
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     answerable = [r for r in rows if "refused" not in r]
     unanswerable = [r for r in rows if "refused" in r]
     summary = [
-        f"# Eval: {mode} ({date.today()}, {settings.llm_model})",
+        f"# Eval: {mode}, split={SPLIT} ({date.today()}, {settings.llm_model})",
         "",
         "| Metric | Score |",
         "| --- | --- |",
@@ -120,7 +120,7 @@ if __name__ == "__main__":
             f"| {r['pages']} | {r['answer'][:150]} | {r.get('reason', '')[:150]} |"
         )
 
-    out = Path(f"evals/results/{date.today()}-{mode}.md")
+    out = Path(f"evals/results/{date.today()}-{SPLIT}-{mode}.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     out.write_text("\n".join(summary) + "\n")

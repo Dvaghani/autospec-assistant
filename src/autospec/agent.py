@@ -10,7 +10,7 @@ from langgraph.graph import END, START, StateGraph
 from mcp import Client
 
 from autospec.config import settings
-from autospec.generate import REFUSAL, client as llm, format_sources
+from autospec.generate import REFUSAL, ask_json, format_sources
 from autospec.mcp_client import SERVER
 
 MAX_REWRITES = 2
@@ -28,17 +28,6 @@ class State(TypedDict, total=False):
     sources: list[int]
     attempts: int
     trace: list[str]
-
-
-def ask_json(system: str, user: str, schema: dict) -> dict:
-    resp = llm.chat.completions.create(
-        model=settings.llm_model,
-        temperature=0,
-        max_tokens=800,
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-        response_format={"type": "json_schema", "json_schema": {"name": "out", "schema": schema}},
-    )
-    return json.loads(resp.choices[0].message.content or "")
 
 LOG_FILE = re.compile(r"[\w.-]+\.csv")
 

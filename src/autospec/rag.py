@@ -2,7 +2,7 @@ from autospec.generate import generate
 from autospec.retrieve import search
 
 
-def ask(question: str, k: int = 5, mode: str = "hybrid_rerank") -> dict:
+def ask(question: str, k: int = 5, mode: str = "decomp_rerank") -> dict:
     chunks = search(question, k=k, mode=mode)
     result = generate(question, chunks)
     citations = [
