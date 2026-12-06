@@ -3,6 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel
 
 from autospec.ingest import clean, load_pages
@@ -74,7 +75,10 @@ def analyze_test_log(file_name: str) -> dict:
 
     Returns pass/fail counts, failed test IDs, which signals failed and the first failures.
     """
-    result = analyze_log(file_name)
+    try:
+        result = analyze_log(file_name)
+    except ValueError as exc:
+        raise ToolError(str(exc)) from exc  # safe to show: we wrote this message
     logger.info("analyze_test_log %r -> %s failed", file_name, result["failed"])
     return result
 
