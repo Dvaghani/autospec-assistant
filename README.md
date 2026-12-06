@@ -6,6 +6,8 @@ analyses HiL test logs. Runs fully locally (Ollama + Qwen 2.5 7B, CPU embeddings
 
 ![demo](docs/demo.gif)
 
+*Claude Code calling `analyze_test_log` and `search_specs` on the local MCP server (sped up 1.5×).*
+
 **Retrieval hit@5: 52% → 100%** (dense only → hybrid + rerank), on 25 hand-written dev questions over 4 AUTOSAR specs.
 
 ## Results
