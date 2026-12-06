@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from autospec.ingest import clean, load_pages
 from autospec.rag import ask
 from autospec.retrieve import search
+from autospec.logs import analyze_log
 
 logger = logging.getLogger(__name__)
 mcp = MCPServer("autospec")
@@ -66,6 +67,16 @@ def answer_spec_question(question: str) -> Answer:
         answer=out["answer"],
         citations=[Citation(doc=c["doc"], page=c["page"]) for c in out["citations"]],
     )
+
+@mcp.tool()
+def analyze_test_log(file_name: str) -> dict:
+    """Summarise a synthetic HiL test log (CSV in data/samples/logs), e.g. run_01.csv.
+
+    Returns pass/fail counts, failed test IDs, which signals failed and the first failures.
+    """
+    result = analyze_log(file_name)
+    logger.info("analyze_test_log %r -> %s failed", file_name, result["failed"])
+    return result
 
 
 @mcp.resource("spec://{doc}/{page}")
