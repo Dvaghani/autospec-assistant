@@ -1,0 +1,8 @@
+{"question": "Which tests failed in run_02.csv?", "route": "log", "log_file": "run_02.csv"}
+{"question": "How many steps passed in run_00.csv and which signal failed most?", "route": "log", "log_file": "run_00.csv"}
+{"question": "What does NvM_ReadBlock do when the block is invalidated?", "route": "spec", "log_file": ""}
+{"question": "Which job result does Fee_GetJobResult return after a failed job?", "route": "spec", "log_file": ""}
+{"question": "Does Dem reset the debounce counter when a new operation cycle starts? We see this in our tests.", "route": "spec", "log_file": ""}
+{"question": "Summarise run_01.csv and explain what NvM_WriteAll does on failure.", "route": "both", "log_file": "run_01.csv"}
+{"question": "BrakePressure failed in run_00.csv. What does the Dem spec say about event memory overflow?", "route": "both", "log_file": "run_00.csv"}
+{"question": "List the failed tests in run_02.csv, then tell me which error NvM_WriteBlock reports for a write-protected block.", "route": "both", "log_file": "run_02.csv"}

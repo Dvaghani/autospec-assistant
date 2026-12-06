@@ -47,3 +47,4 @@
 - Agent fix: for "both" questions the router now extracts spec_question. Before, the spec
   answer got the full question (incl. "which tests failed"), so Qwen said not covered 3x even
   with p72 ranked first, and the log facts were dropped. Now covered on the first try.
+- Router eval 8/8 (3 log... 2 log, 3 spec, 3 both incl. "in our tests" without a file, log part second). Small set written after the prompt: sanity check, not proof.

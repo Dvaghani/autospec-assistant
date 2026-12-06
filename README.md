@@ -35,6 +35,9 @@ multi-document and unanswerable. 30 dev / 10 held-out test. Raw runs are in [`ev
 | Dev | + decomposition | <DECOMP_CORRECT>/25 | <DECOMP_FAITHFUL>/25 | <DECOMP_REFUSAL>/5 |
 | Test (single clean run) | hybrid + rerank | 5/8 | – | 2/2 |
 
+**Agent router** (Qwen 2.5 7B): route + log file correct on 8/8 hand-written requests
+(log / spec / both), see `evals/check_routes.py`.
+
 The test split was run once, before any decomposition work, so it is the honest number.
 Dev scores are likely optimistic: the questions were written after reading the specs.
 

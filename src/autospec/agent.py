@@ -89,16 +89,23 @@ def describe_log(s: dict) -> str:
         f"in tests {', '.join(s['failed_tests'])}. Failures per signal: {signals}."
     )
 
+def classify(question: str) -> dict:
+    """Route a request and extract the log file and the spec part of the question."""
+    r = ask_json(ROUTE, question, ROUTE_SCHEMA)
+    match = LOG_FILE.search(question)
+    return {
+        "route": r["route"],
+        "log_file": match.group(0) if match else "",
+        "spec_question": r["spec_question"].strip() or question,
+    }
 
 def build_graph(mcp: Client):
     async def route(state: State) -> State:
-        r = await asyncio.to_thread(ask_json, ROUTE, state["question"], ROUTE_SCHEMA)
-        match = LOG_FILE.search(state["question"])
-        log_file = match.group(0) if match else ""
-        spec_q = r["spec_question"].strip() or state["question"]
-        return {"route": r["route"], "log_file": log_file, "spec_question": spec_q,
-                "query": spec_q, "attempts": 0, "passages": [], "log_summary": {},
-                "trace": [f"route -> {r['route']} (log_file={log_file!r}, spec_question={spec_q!r})"]}
+        c = await asyncio.to_thread(classify, state["question"])
+        return {**c, "query": c["spec_question"], "attempts": 0, "passages": [],
+                "log_summary": {},
+                "trace": [f"route -> {c['route']} (log_file={c['log_file']!r}, "
+                          f"spec_question={c['spec_question']!r})"]}
 
     async def analyze_log(state: State) -> State:
         res = await mcp.call_tool("analyze_test_log", {"file_name": state["log_file"]})
