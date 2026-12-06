@@ -32,6 +32,14 @@ class Answer(BaseModel):
     answer: str
     citations: list[Citation]
 
+class LogSummary(BaseModel):
+    file: str
+    total_steps: int
+    passed: int
+    failed: int
+    failed_tests: list[str]
+    failed_signals: dict[str, int]
+    first_failures: list[dict[str, str]]
 
 @lru_cache
 def spec_pages(doc: str) -> list[str]:
@@ -70,7 +78,7 @@ def answer_spec_question(question: str) -> Answer:
     )
 
 @mcp.tool()
-def analyze_test_log(file_name: str) -> dict:
+def analyze_test_log(file_name: str) -> LogSummary:
     """Summarise a synthetic HiL test log (CSV in data/samples/logs), e.g. run_01.csv.
 
     Returns pass/fail counts, failed test IDs, which signals failed and the first failures.
@@ -80,7 +88,7 @@ def analyze_test_log(file_name: str) -> dict:
     except ValueError as exc:
         raise ToolError(str(exc)) from exc  # safe to show: we wrote this message
     logger.info("analyze_test_log %r -> %s failed", file_name, result["failed"])
-    return result
+    return LogSummary(**result)
 
 
 @mcp.resource("spec://{doc}/{page}")

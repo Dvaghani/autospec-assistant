@@ -7,3 +7,7 @@
   prompt changes did not fix it. JSON schema output did.
 - Known failure: "one copy of a redundant block read successfully" -> right chunk
   ranked 1st, but the model answered from an unrelated source (faithful but wrong).
+- Log facts are formatted in code (exact). Spec part: 4 correct claims, 1 unsupported
+  (write protection tied to redundant blocks; spec says NvMWriteBlockOnce), 1 missing
+  (NVM_REQ_NOT_OK). Same retrieval, Claude via MCP got this right: model limit, not retrieval.
+- Later: route node should also extract the spec part of the question as the search query.
