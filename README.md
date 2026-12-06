@@ -112,3 +112,6 @@ the retrieved passages are sent to Anthropic. With the agent or `rag.ask`, every
 
 Specs are not included. `scripts/download_specs.py` fetches them from autosar.org; see their license terms.
 Test logs in `data/samples/logs/` are synthetic (`scripts/make_test_logs.py`). No company data is used.
+
+---
+Code is MIT licensed (see `LICENSE`). The license covers this code only, not the AUTOSAR specifications.
