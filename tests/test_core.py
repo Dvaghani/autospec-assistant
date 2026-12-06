@@ -8,7 +8,6 @@ from autospec.ingest import chunk_page, clean
 from autospec.logs import analyze_log, safe_path
 from autospec.retrieve import round_robin, rrf, tokenize
 
-
 # --- ingestion ---------------------------------------------------------------
 
 def test_chunks_overlap():
