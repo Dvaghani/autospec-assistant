@@ -39,21 +39,16 @@ Dev scores are likely optimistic: the questions were written after reading the s
 ## Architecture
 
 ```mermaid
-flowchart TB
-  subgraph Ingestion["Ingestion (once)"]
-    PDF[AUTOSAR PDFs] --> C[PyMuPDF + clean<br/>220-word chunks]
-    C --> Q[(Qdrant<br/>bge-small vectors)]
-    C --> B[(BM25 index<br/>chunks.jsonl)]
-  end
-  subgraph Query["Per question"]
-    U[Question] --> D[Decompose<br/>Qwen, up to 3 parts]
-    D --> H[Hybrid search<br/>dense + BM25, RRF]
-    H --> R[Rerank<br/>bge-reranker-base]
-    R --> G[Generate<br/>Qwen 2.5 7B, JSON schema]
-    G --> A[Answer with doc + page<br/>or explicit refusal]
-  end
+flowchart LR
+  PDF[AUTOSAR PDFs] --> P[PyMuPDF + clean] --> C[220-word chunks<br/>40 overlap]
+  C --> E[bge-small embeddings] --> Q[(Qdrant)]
+  C --> B[(BM25 corpus<br/>chunks.jsonl)]
+  U[Question] --> D[Decompose<br/>Qwen, ≤3 parts]
+  D --> H[Dense + BM25<br/>RRF fusion]
   Q --> H
   B --> H
+  H --> R[bge-reranker-base] --> G[Qwen 2.5 7B<br/>JSON schema output]
+  G --> A[Answer + doc/page citations<br/>or explicit refusal]
 ```
 
 - **Ingestion:** PyMuPDF → cleaning (re-joins requirement IDs split across lines, e.g. `NVM_E_` / `REQ_FAILED`) → word chunks → bge-small-en-v1.5 → Qdrant.
