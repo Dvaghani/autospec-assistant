@@ -1,5 +1,7 @@
 # AutoSpec Assistant
 
+![CI](https://github.com/Dvaghani/autospec-assistant/actions/workflows/ci.yml/badge.svg)
+
 Ask questions about AUTOSAR specifications and get answers with page-level citations.
 It works as an **MCP server** for Claude and other MCP clients, and as a **LangGraph agent** that also
 analyses HiL test logs. Runs fully locally (Ollama + Qwen 2.5 7B, CPU embeddings); no paid API needed.
