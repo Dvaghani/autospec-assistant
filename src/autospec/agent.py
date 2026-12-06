@@ -1,15 +1,12 @@
 import asyncio
 import json
-import sys
-import json
 import re
-
+import sys
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 from mcp import Client
 
-from autospec.config import settings
 from autospec.generate import REFUSAL, ask_json, format_sources
 from autospec.mcp_client import SERVER
 

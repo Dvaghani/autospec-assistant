@@ -5,7 +5,7 @@ from pathlib import Path
 
 from qdrant_client import QdrantClient
 from rank_bm25 import BM25Okapi
-from sentence_transformers import SentenceTransformer, CrossEncoder
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from autospec.config import settings
 from autospec.decompose import decompose

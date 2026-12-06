@@ -7,9 +7,9 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel
 
 from autospec.ingest import clean, load_pages
+from autospec.logs import analyze_log
 from autospec.rag import ask
 from autospec.retrieve import search
-from autospec.logs import analyze_log
 
 logger = logging.getLogger(__name__)
 mcp = MCPServer("autospec")

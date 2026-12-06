@@ -1,8 +1,7 @@
 import json
+import os
 import statistics
 import sys
-import os
-
 from pathlib import Path
 
 from autospec.retrieve import search

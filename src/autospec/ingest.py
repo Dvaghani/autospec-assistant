@@ -1,13 +1,15 @@
+import json
 import re
 import uuid
-import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-import pymupdf 
+import pymupdf
 from qdrant_client import QdrantClient, models
 from sentence_transformers import SentenceTransformer
+
 from autospec.config import settings
+
 
 @dataclass
 class Chunk:
