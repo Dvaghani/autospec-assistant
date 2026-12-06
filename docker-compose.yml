@@ -1,4 +1,22 @@
 services:
+  api:
+    build: .
+    image: autospec-api
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./data:/app/data:ro,z
+    command: ["uvicorn", "autospec.api:app", "--host", "127.0.0.1", "--port", "8000"]
+    depends_on: [qdrant]
+    healthcheck:
+      # The slim image has no curl, so ask with Python. start_period gives the
+      # models time to load before failed checks count.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
   qdrant:
     image: qdrant/qdrant:latest
     restart: unless-stopped
