@@ -69,6 +69,10 @@ flowchart LR
   answer --> E([end])
 ```
 
+Fully local run (Qwen 2.5 7B via Ollama, no API key; idle time trimmed):
+
+![local agent demo](docs/agent_demo.gif)
+
 ## Quickstart
 
 Needs Docker, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com).
