@@ -2,10 +2,10 @@
 
 | Metric | Score |
 | --- | --- |
-| Correct | 75% (6/8) |
-| Faithful (answered only) | 88% (7/8) |
-| Right page cited | 100% (8/8) |
-| Refusal accuracy | 100% (2/2) |
+| Correct | 88% (29/33) |
+| Faithful (answered only) | 94% (30/32) |
+| Right page cited | 94% (31/33) |
+| Refusal accuracy | 100% (7/7) |
 
 | id | type | correct | faithful | pages | answer | judge reason |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -16,6 +16,37 @@
 | q05 | lookup | True | True | [92, 92, 103] | NVM_MAX_NUM_OF_WRITE_RETRIES | F: The answer directly states the configuration parameter from the sources. / C: The answer matches the expected answer exactly. |
 | q06 | id | True | True | [88] | The job of the function NvM_ReadBlock shall set the request result to NVM_REQ_OK if the block management type of the given NVRAM block is NVM_BLOCK_RE | F: The answer directly quotes a statement from the source. / C: The answer provides the condition under which NvM_ReadBlock sets NVM_REQ_OK, which is  |
 | q07 | id | True | True | [91] | The job of the function NvM_WriteBlock shall skip writing and consider the job as successfully finished if the NvMBlockUseCRCCompMechanism attribute o | F: The answer directly quotes the relevant part of the source. / C: The answer includes the key facts but adds an extra condition about loss of redund |
-| q08 | id | False | False | [85] | The function NvM_CancelJobs shall set the block specific request result for the specified NVRAM block to NVM_REQ_CANCELED if the request is accepted. | F: The answer does not cover the full requirement stated in SWS_NvM_00984. / C: The answer does not mention the state change to INVALID/UNCHANGED. |
+| q08 | id | True | True | [85] | The function NvM_CancelJobs shall set the canceled block’s RAM block state to INVALID/UNCHANGED. | F: The answer directly quotes the relevant part of the source. / C: The answer matches the key facts of the expected answer. |
 | q09 | unanswerable | - | - | [] | The provided specs don't cover this. |  |
 | q10 | unanswerable | - | - | [] | The provided specs don't cover this. |  |
+| q11 | lookup | True | True | [15] | The data type for the memory device index shall be uint8. The lowest value to be used for this device index shall be 0. The allowed range of indices t | F: The answer directly quotes the source. / C: The answer provides the correct data type and the full range. |
+| q12 | lookup | True | True | [17] | If only one memory abstraction module is configured, the parameter DeviceIndex shall be ignored. The Memory Abstraction Interface shall be implemented | F: The answer accurately reflects the sources. / C: The answer correctly states that DeviceIndex is ignored and provides a correct description of how  |
+| q13 | lookup | True | True | [17] | 0x0000 and 0xFFFF | F: The answer directly states the block numbers not allowed as per the sources. / C: The answer matches the expected answer exactly. |
+| q14 | lookup | True | True | [20] | [SWS_Fee_00049] When a block write operation is started, the FEE module shall mark the corresponding block as "corrupted"1. [SWS_Fee_00154] Upon the s | F: The answer directly quotes the relevant sections from the sources. / C: The answer accurately captures the key facts from the expected answer. |
+| q15 | lookup | True | True | [29, 29] | MEMIF_BUSY_INTERNAL | F: The answer directly matches the information provided in the sources. / C: The answer matches the expected answer exactly. |
+| q16 | lookup | True | True | [16] | No, the configuration of the Fee module shall be such that the virtual page size (defined in FeeVirtualPageSize) is an integer multiple of the physica | F: The answer directly quotes the source material. / C: The answer correctly states that the virtual page size must be an integer multiple of the phys |
+| q17 | lookup | False | True | [40] | The function NvM_Init shall be invoked by the BSW Mode Manager exclusively. It shall reset all internal variables, e.g. the queues, request flags, sta | F: The answer accurately reflects the sources provided. / C: The answer does not address whether NvM_Init loads the configured NVRAM blocks. |
+| q18 | lookup | True | True | [37] | For priority-based job processing, the NvM module uses two queues, one for immediate write jobs (crash data) and another for all other jobs (including | F: The answer accurately reflects the information provided in the sources. / C: The answer correctly identifies the number of queues and their purpose |
+| q19 | lookup | True | True | [74, 74] | If any count operation for an operation cycle counter occurs which would cause it to roll over past 0xFF then it shall instead be maintained at 0xFF. | F: The answer directly quotes the source material. / C: The answer correctly states that the counter stays at 0xFF when it would roll over. |
+| q20 | lookup | True | True | [103] | No, if event displacement is disabled (DemEventDisplacementStrategy in DemPrimaryMemory or DemUserDefinedMemory selects DEM_DISPLACEMENT_NONE), the De | F: The answer directly quotes the source. / C: The answer accurately reflects the key fact from the expected answer. |
+| q21 | id | True | True | [24] | If the current module status is MEMIF_UNINIT or MEMIF_BUSY, the function Fee_Read shall reject the job request and return with E_NOT_OK. | F: The answer correctly states the condition under which Fee_Read rejects the job request. / C: The answer matches the expected answer. |
+| q22 | id | True | True | [36, 36] | If the job result is currently MEMIF_JOB_PENDING, the function Fee_JobEndNotification shall set the job result to MEMIF_JOB_OK, else it shall leave th | F: The answer directly quotes the requirement from the source. / C: The answer matches the key facts of the expected answer. |
+| q23 | id | True | True | [18] | If a called function of the Memory Abstraction Interface API has detected an error attributed to an illegal parameter DeviceIndex and has a return val | F: The answer directly quotes the relevant section from the source. / C: The answer matches the expected answer exactly. |
+| q24 | id | True | True | [108] | If the monitor reports DEM_EVENT_STATUS_FAILED, the Dem module shall set the internal debounce counter value to its configured threshold being the fai | F: The answer directly quotes the requirement from the source. / C: The answer matches the key facts of the expected answer. |
+| q25 | id | True | True | [102] | The event memory overflow indication of the respective event memory shall be reset, if all DTCs of this memory are deleted by Dem_ClearDTC. | F: The answer directly quotes the requirement from SWS_Dem_00399. / C: The answer matches the key facts of the expected answer. |
+| q26 | id | True | True | [46] | If the invocation of an asynchronous function on the NvM module leads to a job queue overflow, the function shall return with E_NOT_OK. | F: The answer directly quotes the relevant part of the source. / C: The answer matches the key facts of the expected answer. |
+| q27 | id | True | True | [119] | If Dem-internal debouncing is configured, the Dem module shall reset the Deminternal debounce algorithm upon starting a new operation cycle. | F: The answer directly quotes a requirement from the source. / C: The answer matches the key facts of the expected answer. |
+| q28 | multihop | True | True | [88] | The job of the function NvM_ReadBlock shall report NVM_E_REQ_FAILED to the DEM if the MemIf reports MEMIF_JOB_FAILED. The job of the function NvM_Read | F: The answer provides the correct results based on the sources. / C: The answer correctly identifies the results but uses different terminology for t |
+| q29 | multihop | False | True | [87, 88, 88, 110] | The job of the function NvM_ReadBlock shall set the request result to NVM_REQ_NV_INVALIDATED if the MemIf reports MEMIF_BLOCK_INVALID. | F: The answer directly states a condition from the sources. / C: The answer correctly states the relationship between the Fee block invalidation and t |
+| q30 | multihop | True | True | [87, 88, 88, 89, 100] | If the block is inconsistent, NvM_ReadBlock shall set the request result to NVM_REQ_INTEGRITY_FAILED and report NVM_E_INTEGRITY_FAILED to the DEM. | F: The answer correctly states the results for an inconsistent block. / C: The answer uses slightly different wording but conveys the same key facts. |
+| q31 | multihop | True | False | [231, 72] | Dem uses the APIs NvM_WriteBlock and NvM_GetErrorStatus to store data between Dem_Init and Dem_Shutdown. NvM_WriteBlock reports the runtime error NVM_ | F: The answer contains an incorrect API (NvM_GetErrorStatus) not mentioned in the sources. / C: The answer contains all the key facts from the expecte |
+| q32 | multihop | False | None | [] | The provided specs don't cover this. | refused |
+| q33 | multihop | True | True | [18] | MemIf_GetJobResult: MEMIF_JOB_FAILED
+NvM_ReadBlock shall report NVM_E_REQ_FAILED to the DEM if the MemIf reports MEMIF_JOB_FAILED. | F: The answer correctly states the return value for MemIf_GetJobResult and provides the corresponding NvM_ReadBlock report. / C: The answer provides t |
+| q34 | multihop | True | True | [29, 85] | For NvM, if a job is already processing when NvM_CancelJobs is called, it is not canceled. The function NvM_CancelJobs only cancels jobs pending in th | F: The answer accurately summarizes the behavior of NvM_CancelJobs and Fee_Cancel based on the provided sources. / C: The answer correctly describes t |
+| q35 | multihop | True | False | [72, 68] | For a block configured to be written only once, NvM shall only write once to the associated NV memory, i.e in case of a blank NV device. [SWS_NvM_0039 | F: The answer does not directly address the sources provided. / C: The answer provides the correct key facts. |
+| q36 | unanswerable | - | - | [] | The provided specs don't cover this. |  |
+| q37 | unanswerable | - | - | [] | The provided specs don't cover this. |  |
+| q38 | unanswerable | - | - | [] | The provided specs don't cover this. |  |
+| q39 | unanswerable | - | - | [] | The provided specs don't cover this. |  |
+| q40 | unanswerable | - | - | [] | The provided specs don't cover this. |  |

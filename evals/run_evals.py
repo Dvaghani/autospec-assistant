@@ -1,6 +1,8 @@
 import json
 import sys
 import time
+import os
+
 from datetime import date
 from pathlib import Path
 
@@ -8,10 +10,10 @@ from autospec.config import settings
 from autospec.generate import client, format_sources
 from autospec.rag import ask
 
+SPLIT = os.environ.get("SPLIT", "dev")
 GOLDEN = [
-    json.loads(line)
-    for line in Path("evals/golden.jsonl").read_text().splitlines()
-    if line.strip()
+    q for q in (json.loads(line) for line in Path("evals/golden.jsonl").read_text().splitlines() if line.strip())
+    if q["split"] == SPLIT
 ]
 
 FAITHFUL = """You check whether an answer to a question is supported by its sources.
@@ -64,12 +66,13 @@ def grade(q: dict, mode: str) -> dict:
     row = {"id": q["id"], "type": q["type"], "answer": out["answer"],
            "pages": [c["page"] for c in out["citations"]]}
 
-    if not q["pages"]:  # unanswerable: it should refuse
+    if not q["refs"]:  # unanswerable: it should refuse
         row["refused"] = not out["covered"]
         return row
 
     row["page_ok"] = any(
-        c["doc"] == q["doc"] and c["page"] in q["pages"] for c in out["citations"]
+        c["doc"] == r["doc"] and c["page"] in r["pages"]
+        for c in out["citations"] for r in q["refs"]
     )
     if not out["covered"]:
         row |= {"correct": False, "faithful": None, "reason": "refused"}

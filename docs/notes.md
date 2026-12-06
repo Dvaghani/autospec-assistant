@@ -11,3 +11,21 @@
   (write protection tied to redundant blocks; spec says NvMWriteBlockOnce), 1 missing
   (NVM_REQ_NOT_OK). Same retrieval, Claude via MCP got this right: model limit, not retrieval.
 - Later: route node should also extract the spec part of the question as the search query.
+
+## 4 specs, 40-question golden set (dev split: 25 answerable)
+- hit@5 / MRR: dense 52%/0.40, bm25 88%/0.67, hybrid 84%/0.64, hybrid_rerank 100%/0.91.
+- Hybrid without rerank is worse than BM25 alone: dense adds distractors that RRF lets in.
+- Multihop: hit@5 counts one ref. "All refs in top 5": hybrid 1/5, hybrid_rerank 3/5.
+  Single-query retrieval misses one side of cross-document questions. Candidate fix:
+  query decomposition (one search per sub-question).
+
+## Answer evals, 4 specs (2026-12-06, hybrid_rerank, qwen2.5:7b)
+- Dev: correct 24/25, refusal 5/5. Test (first and only clean run): correct 5/8, refusal 2/2.
+- The run accidentally included the test split (split filter missing in run_evals.py);
+  no tuning happened before it, so it stands as the clean test result. Fixed afterwards.
+- Failures: q01 neighbouring requirement (model); q17 judge error (answer implies the
+  fact); q29, q32 multihop retrieval found only one side or none.
+- Dev 96% is likely optimistic: questions were written after reading the specs.
+- q31, q35: correct but unfaithful = attribution errors. Claims are true but the cited
+  pages don't contain them (NvM_GetErrorStatus is on Dem p27, cited p231; write-once rule
+  is NvM p47, cited p68/p72). The faithfulness judge caught both correctly.
