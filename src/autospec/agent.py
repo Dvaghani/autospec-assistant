@@ -104,8 +104,8 @@ def build_graph(mcp: Client):
         c = await asyncio.to_thread(classify, state["question"])
         return {**c, "query": c["spec_question"], "attempts": 0, "passages": [],
                 "log_summary": {},
-                "trace": [f"route -> {c['route']} (log_file={c['log_file']!r}, "
-                          f"spec_question={c['spec_question']!r})"]}
+                "trace": [(f"route -> {c['route']} (log_file={c['log_file']!r}, "
+                           f"spec_question={c['spec_question']!r})")]}
 
     async def analyze_log(state: State) -> State:
         res = await mcp.call_tool("analyze_test_log", {"file_name": state["log_file"]})
