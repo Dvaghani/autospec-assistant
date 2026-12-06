@@ -28,25 +28,31 @@ class State(TypedDict, total=False):
     sources: list[int]
     attempts: int
     trace: list[str]
+    spec_question: str
 
 LOG_FILE = re.compile(r"[\w.-]+\.csv")
 
-ROUTE = """Decide which tools a request needs.
+ROUTE = """Decide which tools a request needs, and extract the specification question.
 - "log": only about a test log (pass/fail counts, failed tests, failing signals).
 - "spec": only about AUTOSAR specification behaviour, APIs or requirements.
 - "both": asks about a test log AND about AUTOSAR specification behaviour.
+spec_question: the part of the request about the AUTOSAR specs, rewritten as a standalone
+question without the log part. Empty string if the route is "log".
 
 Examples:
-"Which tests failed in run_02.csv?" -> log
-"What does NvM_ReadBlock return on a CRC error?" -> spec
-"Summarise run_00.csv and explain what NvM_WriteAll does on failure." -> both
+"Which tests failed in run_02.csv?" -> log, ""
+"What does NvM_ReadBlock return on a CRC error?" -> spec, "What does NvM_ReadBlock return on a CRC error?"
+"Summarise run_00.csv and explain what NvM_WriteAll does on failure." -> both, "What does NvM_WriteAll do on failure?"
 
-Return JSON with: route."""
+Return JSON with: route, spec_question."""
 
 ROUTE_SCHEMA = {
     "type": "object",
-    "properties": {"route": {"type": "string", "enum": ["spec", "log", "both"]}},
-    "required": ["route"],
+    "properties": {
+        "route": {"type": "string", "enum": ["spec", "log", "both"]},
+        "spec_question": {"type": "string"},
+    },
+    "required": ["route", "spec_question"],
 }
 
 ANSWER = """Answer the user's request using ONLY the material given. The material can be
@@ -92,9 +98,10 @@ def build_graph(mcp: Client):
         r = await asyncio.to_thread(ask_json, ROUTE, state["question"], ROUTE_SCHEMA)
         match = LOG_FILE.search(state["question"])
         log_file = match.group(0) if match else ""
-        return {"route": r["route"], "log_file": log_file, "query": state["question"],
-                "attempts": 0, "passages": [], "log_summary": {},
-                "trace": [f"route -> {r['route']} (log_file={log_file!r})"]}
+        spec_q = r["spec_question"].strip() or state["question"]
+        return {"route": r["route"], "log_file": log_file, "spec_question": spec_q,
+                "query": spec_q, "attempts": 0, "passages": [], "log_summary": {},
+                "trace": [f"route -> {r['route']} (log_file={log_file!r}, spec_question={spec_q!r})"]}
 
     async def analyze_log(state: State) -> State:
         res = await mcp.call_tool("analyze_test_log", {"file_name": state["log_file"]})
@@ -119,19 +126,19 @@ def build_graph(mcp: Client):
         material = "\n\n".join(parts)
         if state["route"] == "both":
             spec_material = (f"Spec passages:\n{format_sources(state['passages'])}\n\n"
-                             f"Request: {state['question']}")
+                             f"Request: {state['spec_question']}")
             r = await asyncio.to_thread(ask_json, ANSWER, spec_material, ANSWER_SCHEMA)
             spec_text = r["answer"] if r["covered"] else REFUSAL
             text = f"Test log: {describe_log(state['log_summary'])}\n\nSpec: {spec_text}"
         else:
             r = await asyncio.to_thread(ask_json, ANSWER, material, ANSWER_SCHEMA)
-            text = r["answer"]
+            text = r["answer"] if r["covered"] else REFUSAL
         valid = sorted({n for n in r["sources"] if 1 <= n <= len(state["passages"])})
-        return {"covered": r["covered"], "answer": text if r["covered"] else REFUSAL,
+        return {"covered": r["covered"], "answer": text,
                 "sources": valid, "trace": state["trace"] + [f"answer -> covered={r['covered']}"]}
 
     async def rewrite(state: State) -> State:
-        user = f"Question: {state['question']}\nPrevious query: {state['query']}"
+        user = f"Question: {state['spec_question']}\nPrevious query: {state['query']}"
         r = await asyncio.to_thread(ask_json, REWRITE, user, REWRITE_SCHEMA)
         return {"query": r["query"], "attempts": state["attempts"] + 1,
                 "trace": state["trace"] + [f"rewrite -> {r['query']!r}"]}

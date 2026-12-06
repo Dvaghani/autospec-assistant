@@ -44,3 +44,6 @@
   (the client model can decompose by itself).
 - q31 label was wrong (Dem p27 names WriteBlock/ReadBlock + GetErrorStatus); fixed, re-graded.
 - q33 still fails: both passages retrieved, model answers only the MemIf part.
+- Agent fix: for "both" questions the router now extracts spec_question. Before, the spec
+  answer got the full question (incl. "which tests failed"), so Qwen said not covered 3x even
+  with p72 ranked first, and the log facts were dropped. Now covered on the first try.
