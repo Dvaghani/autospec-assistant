@@ -86,7 +86,7 @@ Needs Docker, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com).
 git clone https://github.com/Dvaghani/autospec-assistant && cd autospec-assistant
 cp .env.example .env                      # defaults work with a local Ollama
 ollama pull qwen2.5:7b
-docker compose up -d                      # Qdrant on 127.0.0.1:6333
+docker compose up -d qdrant               # Qdrant on 127.0.0.1:6333
 uv sync
 uv run python scripts/download_specs.py   # specs are not in the repo
 uv run python -m autospec.ingest          # ~2 min on CPU
@@ -99,6 +99,27 @@ Evals:
 uv run python evals/check_retrieval.py              # retrieval, dev split
 SPLIT=dev uv run python evals/run_evals.py          # answers + LLM judges
 ```
+
+## HTTP API (Docker)
+
+After ingesting, run the FastAPI service in a container. The image has the embedder and
+reranker baked in (CPU-only torch, ~1.7 GB compressed) and runs as a non-root user.
+
+```bash
+docker compose up -d --build              # first build takes a few minutes
+docker compose ps                         # api shows (healthy) once models are loaded
+curl -s "localhost:8000/search?q=NVM_E_WRITE_PROTECTED&k=3"
+```
+
+| Endpoint | What it does |
+|---|---|
+| `GET /health` | liveness check |
+| `GET /search?q=…&k=5` | hybrid + rerank passages with doc/page |
+| `POST /ask` `{"question": "…"}` | cited answer via the local LLM (Ollama on the host) |
+| `GET /logs/{name}` | HiL test log summary |
+
+Interactive docs at `localhost:8000/docs`. The container uses host networking, so it reaches
+Qdrant and Ollama on localhost; `data/` is mounted read-only.
 
 ## Use it from Claude Code (MCP)
 
