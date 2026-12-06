@@ -4,42 +4,16 @@ from pathlib import Path
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import BaseModel
 
 from autospec.ingest import clean, load_pages
 from autospec.logs import analyze_log
 from autospec.rag import ask
 from autospec.retrieve import search
+from autospec.schemas import Answer, Citation, LogSummary, Passage
 
 logger = logging.getLogger(__name__)
 mcp = MCPServer("autospec")
 RAW = Path("data/raw")
-
-
-class Passage(BaseModel):
-    doc: str
-    page: int
-    text: str
-
-
-class Citation(BaseModel):
-    doc: str
-    page: int
-
-
-class Answer(BaseModel):
-    covered: bool
-    answer: str
-    citations: list[Citation]
-
-class LogSummary(BaseModel):
-    file: str
-    total_steps: int
-    passed: int
-    failed: int
-    failed_tests: list[str]
-    failed_signals: dict[str, int]
-    first_failures: list[dict[str, str]]
 
 @lru_cache
 def spec_pages(doc: str) -> list[str]:

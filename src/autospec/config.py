@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     rerank_model: str = "BAAI/bge-reranker-base"
     qdrant_url: str = "http://localhost:6333"
     collection: str = "autosar"
+    ask_enabled: bool = True
 
 
 settings = Settings()
