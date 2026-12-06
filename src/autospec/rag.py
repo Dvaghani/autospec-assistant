@@ -15,3 +15,10 @@ def ask(question: str, k: int = 5, mode: str = "decomp_rerank") -> dict:
         "citations": citations,
         "chunks": chunks,
     }
+
+if __name__ == "__main__":
+    import sys
+    out = ask(" ".join(sys.argv[1:]))
+    print(out["answer"])
+    for c in out["citations"]:
+        print(f"  - {c['doc']}, p. {c['page']}")

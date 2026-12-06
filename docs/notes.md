@@ -35,3 +35,12 @@
 - Label fix: q31 expected answer was wrong (written from the p27 definitions table);
   SWS_Dem_00164 (p231) says NvM_WriteBlock + NvM_ReadBlock. Fixed with this evidence;
   dev question, test split untouched.
+
+## Query decomposition (dev)
+- Qwen splits a question into ≤3 search queries; each runs hybrid_rerank, results merged round-robin.
+- v1 searched only the parts: all-refs 4/5 but MRR fell to 0.84 (single-topic questions got rewritten).
+- v2 also searches the original question: all-refs 5/5, MRR 0.91, single-topic ranks unchanged.
+- Cost: ~45 s vs ~37 s per question. Kept as rag.ask default; MCP search_specs stays hybrid_rerank
+  (the client model can decompose by itself).
+- q31 label was wrong (Dem p27 names WriteBlock/ReadBlock + GetErrorStatus); fixed, re-graded.
+- q33 still fails: both passages retrieved, model answers only the MemIf part.
